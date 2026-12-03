@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus favoritos</title>
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#fff; --ink:#1b1f2a; --muted:#6b7280; --line:#e3e6ec;
+  --accent:#2f5bea; --accent-soft:#e8eefe; --hover:#f0f3fa; --shadow:0 1px 2px rgba(20,30,60,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1218; --surface:#171b24; --ink:#e8ebf2; --muted:#8c94a6; --line:#262c39;
+    --accent:#7a9cff; --accent-soft:#1d2744; --hover:#1f2532; --shadow:none; color-scheme:dark}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+
+/* ---------- topo / busca ---------- */
+.top{max-width:720px;margin:0 auto;padding:clamp(28px,9vh,90px) 20px 34px;text-align:center}
+.top h1{margin:0 0 18px;font-size:clamp(26px,4.5vw,38px);font-weight:700;letter-spacing:-.02em}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);
+  border-radius:999px;padding:6px 6px 6px 20px;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.search svg{flex:none;width:20px;height:20px;color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:17px;padding:12px 0}
+.search input::placeholder{color:var(--muted)}
+.search button{border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-weight:600;
+  padding:11px 22px;cursor:pointer}
+@media (prefers-color-scheme:dark){.search button{color:#0f1218}}
+.search button:hover{filter:brightness(1.08)}
+.search button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.meta{margin:14px 0 0;color:var(--muted);font-size:13px}
+
+/* ---------- layout ---------- */
+main{max-width:1500px;margin:0 auto;padding:0 20px 60px}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+  transform:rotate(-45deg);transition:transform .15s;margin:0 3px 0 1px}
+details[open]>summary::before{transform:rotate(45deg)}
+summary .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+summary b{flex:none;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:999px;padding:1px 8px}
+
+.wide,.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.wide{padding:14px 16px 16px;margin-bottom:18px}
+.wide>summary{font-size:16px;margin-bottom:2px}
+.wide:not([open])>summary{margin:0}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 8px;margin-top:10px}
+
+
+/* ---------- acesso rápido ---------- */
+.quick{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;margin:0 auto 26px;max-width:1100px}
+.q{display:flex;flex-direction:column;align-items:center;gap:8px;width:92px;padding:10px 4px 8px;border-radius:14px;transition:background .15s,transform .15s}
+.q:hover{background:var(--hover);transform:translateY(-2px)}
+.qi{display:grid;place-items:center;width:60px;height:60px;border-radius:17px;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(20,30,60,.12)}
+.qi svg{width:34px;height:34px}
+.qn{font-size:13px;font-weight:600;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:560px){.q{width:78px}.qi{width:54px;height:54px;border-radius:15px}.qi svg{width:30px;height:30px}}
+
+/* colunas tipo mural: cards de alturas diferentes se encaixam */
+.cols{column-width:330px;column-gap:18px;margin-bottom:18px}
+.card{break-inside:avoid;display:block;margin:0 0 18px;padding:12px 8px 8px}
+.card>summary{padding:0 8px 6px;font-size:16px}
+.card:not([open])>summary{padding-bottom:4px}
+
+.links{display:flex;flex-direction:column}
+.sub{margin-top:6px;border-top:1px solid var(--line);padding-top:8px}
+.sub>summary{padding:0 8px 4px;font-size:13.5px;color:var(--muted)}
+.sub>summary .nm{font-weight:600}
+.sub .links{padding-left:8px}
+
+.links a,.tiles a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;min-width:0}
+.links a:hover,.tiles a:hover{background:var(--hover)}
+.links a span,.tiles a span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* favicon */
+.f{flex:none;width:18px;height:18px;border-radius:4px;background:center/16px 16px no-repeat}
+.f.l{display:grid;place-items:center;font:700 11px/1 system-ui,sans-serif;font-style:normal;color:#fff;
+  background:hsl(var(--h) 55% 46%)}
+
+@media (max-width:560px){
+  .top{padding-top:26px}
+  .search button{padding:11px 16px}
+  main{padding:0 12px 40px}
+  .cols{column-width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+
+.eb{position:fixed;top:14px;right:16px;z-index:5;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:var(--shadow)}
+.eb:hover{background:var(--hover)}
+.row{display:flex;align-items:center;border-radius:8px;min-width:0}.row:hover{background:var(--hover)}.row a{flex:1}
+.ct{display:flex;gap:2px;flex:none}
+.ct button,.bar button{border:0;background:none;color:var(--muted);cursor:pointer;font:inherit;border-radius:6px;padding:2px 7px}
+.ct button:hover{background:var(--accent-soft);color:var(--accent)}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-8px 0 20px}
+.bar button{border:1px dashed var(--accent);color:var(--accent);padding:7px 14px;font-weight:600}
+.qw{display:flex;flex-direction:column;align-items:center}
+.qi img{width:34px;height:34px;border-radius:6px}
+img.f{width:18px;height:18px;border-radius:4px;flex:none}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:22px;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 14px}
+dialog label{display:block;font-size:13px;color:var(--muted);margin-bottom:12px}
+dialog input,dialog select{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.bt{display:flex;justify-content:flex-end;gap:8px}
+.bt button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:9px 18px;font:inherit;cursor:pointer}
+.bt .pr{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.err{color:#e5484d;font-size:13px;margin:0 0 8px}
+#t{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#t.on{opacity:1}
+</style>
+</head>
+<body>
+<button class="eb" id="eb" type="button">✎ Editar</button>
+<header class="top"><h1>Meus favoritos</h1>
+<form class="search" action="https://www.google.com/search" method="get" role="search">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<input type="search" name="q" placeholder="Pesquisar no Google" aria-label="Pesquisar no Google" autocomplete="off" autofocus>
+<button type="submit">Pesquisar</button></form>
+<p class="meta" id="n"></p></header>
+<main id="app"></main>
+<dialog id="dg"></dialog>
+<div id="t" role="status"></div>
+<script>
+let D,edit=false,tok=localStorage.getItem('bk_tok');
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return u}};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const fav=(u,s)=>'https://www.google.com/s2/favicons?sz='+s+'&domain='+encodeURIComponent(host(u));
+const cnt=f=>f.links.length+(f.sub||[]).reduce((a,s)=>a+cnt(s),0);
+const allF=()=>D.folders.flatMap(f=>[f,...(f.sub||[])]);
+const conts=()=>[['quick',D.quick],['bar',D.bar],...allF().map(f=>[f.id,f.links])];
+const arrOf=id=>(conts().find(c=>c[0]===id)||[])[1];
+const findL=id=>{for(const[k,a]of conts()){const i=a.findIndex(l=>l.id===id);if(i>=0)return{k,a,i}}};
+const places=()=>[['quick','Acesso rápido'],['bar','Barra de favoritos'],...D.folders.flatMap(f=>[[f.id,f.name],...(f.sub||[]).map(s=>[s.id,f.name+' / '+s.name])])];
+const ct=(a,id,x='')=>edit?`<span class="ct">${x}<button type="button" data-a="e${a}" data-id="${id}" title="Editar">✎</button><button type="button" data-a="d${a}" data-id="${id}" title="Apagar">✕</button></span>`:'';
+const row=l=>`<div class="row"><a href="${E(l.url)}"><img class="f" src="${E(l.icon||fav(l.url,32))}" alt=""><span>${E(l.title||host(l.url))}</span></a>${ct('l',l.id)}</div>`;
+const fo=(f,sub)=>{const n=cnt(f);if(!edit&&!n)return'';return `<details class="${sub?'sub':'card'}" open><summary><span class="nm">${E(f.name)}</span><b>${n}</b>${ct('f',f.id,`<button type="button" data-a="al" data-id="${f.id}" title="Adicionar link">＋</button>`)}</summary>${f.links.length?`<div class="links">${f.links.map(row).join('')}</div>`:''}${(f.sub||[]).map(s=>fo(s,1)).join('')}</details>`};
+function R(){
+ const q=D.quick.map(l=>`<div class="qw"><a class="q" href="${E(l.url)}"><span class="qi" style="background:${E(l.bg||'var(--surface)')}">${l.svg?`<svg viewBox="0 0 24 24" aria-hidden="true">${l.svg}</svg>`:`<img src="${E(fav(l.url,64))}" alt="">`}</span><span class="qn">${E(l.title)}</span></a>${ct('l',l.id)}</div>`).join('');
+ const bar=D.bar.length||edit?`<details class="wide" open><summary><span class="nm">Barra de favoritos</span><b>${D.bar.length}</b></summary><div class="tiles">${D.bar.map(row).join('')}</div></details>`:'';
+ $('#app').innerHTML=`<nav class="quick">${q}</nav>${edit?'<div class="bar"><button type="button" data-a="aq">＋ Acesso rápido</button><button type="button" data-a="ab">＋ Favorito</button><button type="button" data-a="nf">＋ Pasta</button></div>':''}${bar}<div class="cols">${D.folders.map(f=>fo(f)).join('')}</div>`;
+ $('#n').textContent=(D.bar.length+D.folders.reduce((a,f)=>a+cnt(f),0))+' favoritos';
+ $('#eb').textContent=edit?'✓ Concluir':'✎ Editar';
+}
+function toast(m){const t=$('#t');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+async function save(){
+ const r=await fetch('/api/bookmarks',{method:'PUT',headers:{authorization:'Bearer '+tok,'content-type':'application/json'},body:JSON.stringify(D)}).catch(()=>null);
+ if(r&&r.status===401){tok=null;localStorage.removeItem('bk_tok');edit=false;toast('Sessão expirada, entre de novo')}else toast(r&&r.ok?'Salvo ✓':'Erro ao salvar');R()}
+function ask(t,fs,ok){const d=$('#dg');
+ d.innerHTML=`<form><h3>${t}</h3>${fs.map(f=>`<label>${f.l}${f.o?`<select name="${f.n}">${f.o.map(o=>`<option value="${E(o[0])}"${o[0]===f.v?' selected':''}>${E(o[1])}</option>`).join('')}</select>`:`<input name="${f.n}" type="${f.t||'text'}" value="${E(f.v||'')}" ${f.r===0?'':'required'} autocomplete="off">`}</label>`).join('')}<p class="err"></p><div class="bt"><button type="button" class="x">Cancelar</button><button class="pr">OK</button></div></form>`;
+ const fm=d.querySelector('form');fm.querySelector('.x').onclick=()=>d.close();
+ fm.onsubmit=async e=>{e.preventDefault();if(await ok(Object.fromEntries(new FormData(fm)),fm.querySelector('.err'))!==false)d.close()};d.showModal()}
+function linkDlg(l,place){ask(l?'Editar favorito':'Novo favorito',[{n:'title',l:'Nome',v:l?.title,r:0},{n:'url',l:'Endereço (URL)',v:l?.url,t:'text'},{n:'place',l:'Onde fica',o:places(),v:place}],v=>{
+ let url=v.url.trim();if(!/^[a-z]+:/i.test(url))url='https://'+url;
+ const o={...(l||{id:uid()}),title:v.title.trim()||host(url),url},f=l&&findL(l.id);
+ if(f&&f.k===v.place)f.a[f.i]=o;else{if(f)f.a.splice(f.i,1);arrOf(v.place).push(o)}save()})}
+function foldDlg(f){ask(f?'Renomear pasta':'Nova pasta',[{n:'name',l:'Nome',v:f?.name},...(f?[]:[{n:'p',l:'Dentro de',o:[['','— nenhuma (pasta principal) —'],...D.folders.map(x=>[x.id,x.name])]}])],v=>{
+ if(f)f.name=v.name.trim();else{const n={id:uid(),name:v.name.trim(),links:[],sub:[]};v.p?D.folders.find(x=>x.id===v.p).sub.push(n):D.folders.push(n)}save()})}
+const delF=f=>{if(!confirm('Apagar a pasta "'+f.name+'" e os '+cnt(f)+' favoritos dentro dela?'))return;D.folders=D.folders.filter(x=>x!==f);D.folders.forEach(p=>p.sub=(p.sub||[]).filter(x=>x!==f));save()};
+function login(){ask('Entrar para editar',[{n:'user',l:'Usuário'},{n:'pass',l:'Senha',t:'password'}],async(v,err)=>{
+ const r=await fetch('/api/login',{method:'POST',body:JSON.stringify(v)}).catch(()=>null);
+ if(r&&r.ok){tok=(await r.json()).token;localStorage.setItem('bk_tok',tok);edit=true;R()}else{err.textContent='Usuário ou senha incorretos';return false}})}
+$('#eb').onclick=()=>{if(edit){edit=false;R()}else if(tok){edit=true;R()}else login()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const a=b.dataset.a,id=b.dataset.id;
+ if(a==='el'){const f=findL(id);linkDlg(f.a[f.i],f.k)}
+ else if(a==='dl'){const f=findL(id);if(confirm('Apagar "'+f.a[f.i].title+'"?')){f.a.splice(f.i,1);save()}}
+ else if(a==='al')linkDlg(null,id);else if(a==='aq')linkDlg(null,'quick');else if(a==='ab')linkDlg(null,'bar');
+ else if(a==='nf')foldDlg();else if(a==='ef')foldDlg(allF().find(f=>f.id===id));else if(a==='df')delF(allF().find(f=>f.id===id))});
+(async()=>{for(const u of['/api/bookmarks','/seed.json']){try{const r=await fetch(u);if(r.ok){D=await r.json();break}}catch{}}
+ if(!D){$('#app').textContent='Não foi possível carregar os favoritos.';return}
+ D.quick||=[];D.bar||=[];D.folders||=[];allF().forEach(f=>{f.links||=[];f.sub||=[]});R()})();
+</script>
+</body>
+</html>
