@@ -1,3 +1,15 @@
 [build]
   publish = "site"
   functions = "netlify/functions"
+
+# O service worker precisa ser conferido a cada visita para as atualizações chegarem.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Dados iniciais (só usados enquanto nada foi salvo no servidor).
+[[headers]]
+  for = "/seed.json"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"

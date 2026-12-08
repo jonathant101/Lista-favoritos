@@ -12,10 +12,10 @@ const valid = (req) => {
 };
 
 export default async (req) => {
-  const path = new URL(req.url).pathname;
+  const url = new URL(req.url);
   if (!process.env.ADMIN_USER || !process.env.ADMIN_PASS) return json({ error: "Configure ADMIN_USER e ADMIN_PASS no Netlify" }, 500);
 
-  if (path.endsWith("/login")) {
+  if (url.pathname.endsWith("/login")) {
     if (req.method !== "POST") return json({ error: "method" }, 405);
     const { user = "", pass = "" } = await req.json().catch(() => ({}));
     if (!same(String(user), process.env.ADMIN_USER) | !same(String(pass), process.env.ADMIN_PASS)) {
@@ -29,6 +29,8 @@ export default async (req) => {
   const store = getStore({ name: "bookmarks", consistency: "strong" });
   if (req.method === "GET") {
     const data = await store.get("data", { type: "json" });
+    // ?v=1 devolve só o número da versão (resposta mínima, para o navegador comparar com o que já tem)
+    if (url.searchParams.has("v")) return json({ v: data?.v || 0 });
     return data ? json(data) : json({ error: "empty" }, 404);
   }
   if (req.method === "PUT") {
@@ -37,8 +39,12 @@ export default async (req) => {
     if (text.length > 4e6) return json({ error: "too big" }, 413);
     let d; try { d = JSON.parse(text); } catch { return json({ error: "bad json" }, 400); }
     if (!Array.isArray(d.quick) || !Array.isArray(d.bar) || !Array.isArray(d.folders)) return json({ error: "bad data" }, 400);
+    // recusa salvar por cima de uma versão mais nova (por exemplo, editada em outro aparelho)
+    const cur = await store.get("data", { type: "json" });
+    if (cur && (cur.v || 0) !== (d.v || 0)) return json({ error: "stale", v: cur.v || 0 }, 409);
+    d.v = Date.now();
     await store.setJSON("data", d);
-    return json({ ok: true });
+    return json({ ok: true, v: d.v });
   }
   return json({ error: "method" }, 405);
 };
