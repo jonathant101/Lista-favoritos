@@ -26,7 +26,7 @@ export default async (req) => {
     return json({ token: p + "." + sign(p) });
   }
 
-  const store = getStore("bookmarks");
+  const store = getStore({ name: "bookmarks", consistency: "strong" });
   if (req.method === "GET") {
     const data = await store.get("data", { type: "json" });
     return data ? json(data) : json({ error: "empty" }, 404);
